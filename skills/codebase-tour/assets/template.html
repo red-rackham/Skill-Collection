@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codebase tour: {{REPO_NAME}}</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0;
+    --panel: #f6f8fa; --accent: #1168bd; --code: #eff2f5;
+    --high: #b42318; --medium: #b54708; --low: #1d6fb8; --info: #59636e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d;
+      --panel: #161b22; --accent: #58a6ff; --code: #1f2630;
+      --high: #f97066; --medium: #fdb022; --low: #58a6ff; --info: #9198a1;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--fg); }
+  nav { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; overflow-y: auto;
+        padding: 24px 16px; border-right: 1px solid var(--line); background: var(--panel); }
+  nav .title { font-weight: 700; margin-bottom: 4px; }
+  nav .sub { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+  nav a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--fg);
+          text-decoration: none; font-size: 14px; }
+  nav a:hover { background: var(--line); }
+  nav a.lens { padding-left: 20px; color: var(--muted); }
+  main { margin-left: 240px; padding: 32px 48px 96px; max-width: 1200px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  h2 { margin-top: 48px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { margin-top: 28px; }
+  section { scroll-margin-top: 16px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+  code, pre { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  code.ref { color: var(--accent); white-space: nowrap; }
+  pre code { display: block; padding: 12px; overflow-x: auto; }
+  .tldr { background: var(--panel); border-left: 4px solid var(--accent); padding: 12px 20px; border-radius: 6px; }
+  .sev { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px;
+         font-weight: 600; color: #fff; white-space: nowrap; }
+  .sev-high { background: var(--high); } .sev-medium { background: var(--medium); }
+  .sev-low { background: var(--low); } .sev-info { background: var(--info); }
+  .inferred { font-size: 12px; font-style: italic; color: var(--medium);
+              border: 1px dashed var(--medium); border-radius: 4px; padding: 0 4px; }
+  figure { margin: 16px 0; padding: 16px; border: 1px solid var(--line); border-radius: 8px;
+           background: var(--bg); overflow-x: auto; cursor: zoom-in; }
+  figure.zoomed { position: fixed; inset: 16px; z-index: 10; overflow: auto; cursor: zoom-out;
+                  box-shadow: 0 8px 40px rgba(0,0,0,.4); }
+  figure.zoomed svg { max-width: none !important; height: auto; min-width: 100%; }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  pre.mermaid { background: transparent; text-align: center; margin: 0; }
+  .diagram-error { border: 1px solid var(--high); border-radius: 6px; padding: 8px 12px;
+                   color: var(--high); text-align: left; white-space: pre-wrap; font-size: 12px; }
+  @media (max-width: 900px) { nav { display: none; } main { margin-left: 0; padding: 20px; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="title">{{REPO_NAME}}</div>
+  <div class="sub">{{DATE}} · {{COMMIT_SHORT}}</div>
+  <a href="#summary">Summary</a>
+  <a href="#context">Context</a>
+  <a href="#containers">Containers</a>
+  <!-- <a href="#components">Components</a> -->
+  <a href="#repo-map">Repo map</a>
+  <a href="#flows">Key flows</a>
+  <a href="#run">Build · run · deploy</a>
+  <!-- one link per selected lens, e.g.:
+  <a class="lens" href="#lens-security">Security</a> -->
+  <a href="#findings">Findings</a>
+  <a href="#questions">Open questions</a>
+  <!-- <a href="#glossary">Glossary</a> -->
+</nav>
+<main>
+<h1>{{REPO_NAME}}</h1>
+<p style="color:var(--muted);margin-top:0">{{ONE_LINE_DESCRIPTION}}</p>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <table>
+    <tr><th>Repository</th><td>{{REPO_PATH_OR_URL}}</td></tr>
+    <tr><th>Branch / commit</th><td>{{BRANCH}} @ <code>{{COMMIT_SHORT}}</code></td></tr>
+    <tr><th>Reviewed</th><td>{{DATE}}</td></tr>
+    <tr><th>Scope</th><td>{{SCOPE}}</td></tr>
+    <tr><th>Lenses</th><td>{{LENSES}}</td></tr>
+    <tr><th>Size</th><td>{{SIZE}}</td></tr>
+    <tr><th>Tools run</th><td>{{TOOLS_RUN}}</td></tr>
+    <tr><th>Not checked</th><td>{{NOT_CHECKED}}</td></tr>
+  </table>
+  <div class="tldr">
+    <strong>TL;DR</strong>
+    <ul>
+      <li>{{TLDR}}</li>
+    </ul>
+  </div>
+</section>
+
+<section id="context">
+  <h2>Context</h2>
+  <figure>
+<pre class="mermaid">
+{{CONTEXT_DIAGRAM}}
+</pre>
+    <figcaption>C4 context view: who and what interacts with the system.</figcaption>
+  </figure>
+  {{CONTEXT_PROSE}}
+</section>
+
+<section id="containers">
+  <h2>Containers</h2>
+  <figure>
+<pre class="mermaid">
+{{CONTAINER_DIAGRAM}}
+</pre>
+    <figcaption>C4 container view: deployable units and how they communicate.</figcaption>
+  </figure>
+  <table>
+    <tr><th>Container</th><th>Tech</th><th>Entry point</th><th>Responsibility</th><th>Talks to</th></tr>
+    {{CONTAINER_ROWS}}
+  </table>
+</section>
+
+<section id="repo-map">
+  <h2>Repo map</h2>
+  <h3>Directories</h3>
+  <table>
+    <tr><th>Path</th><th>Purpose</th><th>Container</th></tr>
+    {{DIRECTORY_ROWS}}
+  </table>
+  <h3>Entry points</h3>
+  {{ENTRY_POINTS}}
+  <h3>Read these first</h3>
+  <ol>
+    {{READ_FIRST_ITEMS}}
+  </ol>
+  <h3>Key abstractions and conventions</h3>
+  {{CONVENTIONS}}
+</section>
+
+<section id="flows">
+  <h2>Key flows</h2>
+  <h3>Flow A: {{FLOW_A_NAME}}</h3>
+  <figure>
+<pre class="mermaid">
+{{FLOW_A_SEQUENCE}}
+</pre>
+    <figcaption>{{FLOW_A_CAPTION}}</figcaption>
+  </figure>
+  <ol>
+    {{FLOW_A_HOPS}}
+  </ol>
+</section>
+
+<section id="run">
+  <h2>Build · run · test · deploy</h2>
+  {{RUN_CONTENT}}
+</section>
+
+<!-- Lens sections: include only selected lenses. ids: lens-onboarding, lens-security, lens-ops, lens-evaluation
+<section id="lens-security">
+  <h2>Security</h2>
+</section>
+-->
+
+<section id="findings">
+  <h2>Findings</h2>
+  <table>
+    <tr><th>ID</th><th>Severity</th><th>Lens</th><th>Finding</th><th>Location</th><th>Why it matters</th><th>Next step</th></tr>
+    {{FINDING_ROWS}}
+  </table>
+</section>
+
+<section id="questions">
+  <h2>Open questions</h2>
+  <ul>
+    {{OPEN_QUESTIONS}}
+  </ul>
+</section>
+</main>
+
+<!-- MERMAID_JS -->
+<script>
+(async () => {
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default',
+                       securityLevel: 'strict', flowchart: { htmlLabels: true } });
+  const nodes = [...document.querySelectorAll('pre.mermaid')];
+  const ok = [];
+  for (const el of nodes) {
+    const src = el.textContent;
+    try { await mermaid.parse(src); ok.push(el); }
+    catch (e) {
+      const box = document.createElement('div');
+      box.className = 'diagram-error';
+      box.textContent = 'Diagram failed to render:\n' + (e.message || e) + '\n\n' + src;
+      el.replaceWith(box);
+    }
+  }
+  if (ok.length) await mermaid.run({ nodes: ok, suppressErrors: true });
+  document.querySelectorAll('figure').forEach(f =>
+    f.addEventListener('click', () => f.classList.toggle('zoomed')));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('figure.zoomed').forEach(f => f.classList.remove('zoomed'));
+  });
+})();
+</script>
+</body>
+</html>
